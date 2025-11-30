@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>کتابخانه شیشه‌ای — نسخه سبک طاقچه (تک‌فایلی)</title>
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="کتابخانه آنلاین سبک، تک‌فایلی، بدون ورود با جیمیل. افزودن و نمایش کتاب‌ها با ظاهر شیشه‌ای و مدرن." />
+
+  <!-- فونت فارسی Vazirmatn -->
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0b0f14;
+      --surface: rgba(27, 33, 41, 0.55);
+      --border: rgba(255,255,255,0.08);
+      --text: #e6edf3;
+      --muted: #9aa5b1;
+      --primary: #6ab0ff;
+      --primary-2: #2b8df7;
+      --accent: #9d78ff;
+      --danger: #ff5d6c;
+      --ok: #41d198;
+      --shadow: 0 12px 40px rgba(0,0,0,0.35);
+      --blur: 16px;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --grid-gap: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 800px at 10% 10%, #0d1420 0%, #0b0f14 40%, #090c11 100%);
+      color: var(--text);
+      font-family: 'Vazirmatn', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.75;
+    }
+
+    /* لایه‌های پس‌زمینه برای حس شیشه‌ای */
+    .aurora{
+      position: fixed;
+      inset: -20vh -20vw;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(80px) saturate(120%);
+      opacity: 0.35;
+      background:
+        radial-gradient(600px 300px at 80% 30%, rgba(106,176,255,.25), transparent 60%),
+        radial-gradient(500px 350px at 20% 80%, rgba(157,120,255,.18), transparent 55%),
+        radial-gradient(400px 300px at 60% 70%, rgba(65,209,152,.15), transparent 60%);
+    }
+
+    .container{
+      width: min(1100px, 92vw);
+      margin: 40px auto 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header.header{
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(var(--blur));
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 18px;
+    }
+    .branding{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo{
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(106,176,255,.35), rgba(157,120,255,.35));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 18px rgba(106,176,255,.18);
+    }
+    .title{
+      font-size: 20px; font-weight: 800; letter-spacing: .2px;
+    }
+    .subtitle{
+      font-size: 13px; color: var(--muted);
+    }
+
+    .actions{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn{
+      appearance: none;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+      backdrop-filter: blur(12px);
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 10px 18px rgba(0,0,0,.35); border-color: rgba(255,255,255,.14); }
+    .btn-primary{
+      background: linear-gradient(180deg, rgba(106,176,255,.25), rgba(43,141,247,.18));
+      border-color: rgba(106,176,255,.35);
+      color: #09121c;
+      text-shadow: 0 1px 0 rgba(255,255,255,.25);
+    }
+    .btn-primary:hover{ box-shadow: 0 12px 26px rgba(43,141,247,.28); }
+    .pill{
+      padding: 8px 12px; font-size: 13px; color: var(--muted);
+      border-radius: 999px; border: 1px dashed var(--border);
+    }
+
+    main.grid{
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: var(--grid-gap);
+      margin-top: 22px;
+    }
+    @media (max-width: 980px){
+      main.grid{ grid-template-columns: 1fr; }
+    }
+
+    section.panel{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px;
+      backdrop-filter: blur(var(--blur));
+      box-shadow: var(--shadow);
+    }
+    .panel h2{
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .panel p.lead{ margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+    /* فرم افزودن کتاب */
+    .form-row{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-row.full{ grid-template-columns: 1fr; }
+    @media (max-width: 640px){
+      .form-row{ grid-template-columns: 1fr; }
+    }
+
+    .field{
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .label{ font-size: 13px; color: var(--muted); }
+    .input, .textarea, .file{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .input:focus, .textarea:focus, .file:focus{
+      border-color: rgba(106,176,255,.35);
+      box-shadow: 0 0 0 4px rgba(106,176,255,.12);
+    }
+    .textarea{ min-height: 110px; resize: vertical; }
+
+    .hint{ font-size: 12px; color: var(--muted); }
+
+    .actions-row{
+      display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 10px;
+    }
+
+    /* کارت‌های کتاب */
+    .cards{
+      display: grid;
+      grid-template-columns: repeat( auto-fill, minmax(220px, 1fr) );
+      gap: var(--grid-gap);
+      margin-top: 12px;
+    }
+    .card{
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: transform .18s ease, box-shadow .22s ease, border-color .18s ease;
+    }
+    .card:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(43,141,247,.20);
+      border-color: rgba(106,176,255,.25);
+    }
+    .card-media{
+      height: 160px;
+      background: linear-gradient(135deg, rgba(106,176,255,.14), rgba(157,120,255,.14));
+      display: grid; place-items: center;
+    }
+    .card-media img{
+      width: 72%;
+      max-width: 240px;
+      height: 86%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 22px rgba(0,0,0,.35);
+    }
+    .card-body{ padding: 14px 14px 16px; }
+    .card-title{ font-weight: 800; font-size: 15px; margin: 2px 0 6px; }
+    .card-meta{ font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .card-desc{
+      font-size: 13px; color: #c9d2dc;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-actions{
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;
+    }
+    .chip{
+      font-size: 11px; color: #0c1622; background: rgba(106,176,255,.55); padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(106,176,255,.35);
+    }
+
+    /* پیام‌ها */
+    .notice{
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* فوتر */
+    footer{
+      margin-top: 28px;
+      display: flex; justify-content: center; align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* انیمیشن‌های نرم */
+    @keyframes pop{
+      from{ transform: scale(.98); opacity: .0; }
+      to{ transform: scale(1); opacity: 1; }
+    }
+    .pop{ animation: pop .22s ease both; }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="header">
+      <div class="branding">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">کتابخانه شیشه‌ای</div>
+          <div class="subtitle">نسخه سبک و مدرن — تک‌فایلی و آماده انتشار</div>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill">حالت مهمان — بدون ورود با جیمیل</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- فرم افزودن کتاب -->
+      <section class="panel pop">
+        <h2>افزودن کتاب</h2>
+        <p class="lead">کتاب‌های خودت را با عنوان، نویسنده، توضیح و کاور اضافه کن. فایل‌ها فقط برای پیش‌نمایش همین کاربر هستند و ذخیرهٔ دائمی ندارند.</p>
+
+        <div class="notice">
+          <span>ℹ️</span>
+          <span>چون ورود با جیمیل غیرفعال است، داده‌ها فقط برای همین مرورگر ذخیره می‌شوند (localStorage). برای انتشار عمومی نیاز به بک‌اند داریم.</span>
+        </div>
+
+        <form id="bookForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="title">عنوان کتاب</label>
+              <input class="input" id="title" placeholder="مثلاً: سووشون" />
+              <div class="hint">الزامی</div>
+            </div>
+            <div class="field">
+              <label class="label" for="author">نویسنده</label>
+              <input class="input" id="author" placeholder="مثلاً: سیمین دانشور" />
+              <div class="hint">الزامی</div>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <div class="field">
+              <label class="label" for="desc">توضیحات</label>
+              <textarea class="textarea" id="desc" placeholder="یک معرفی کوتاه از کتاب بنویس…"></textarea>
+              <div class="hint">اختیاری ولی جذاب</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="coverFile">کاور تصویر (اختیاری)</label>
+              <input class="file" id="coverFile" type="file" accept="image/*" />
+              <div class="hint">در صورت انتخاب، تصویر به‌صورت Data URL ذخیره می‌شود</div>
+            </div>
+            <div class="field">
+              <label class="label" for="pdfFile">فایل PDF (اختیاری)</label>
+              <input class="file" id="pdfFile" type="file" accept="application/pdf" />
+              <div class="hint">فقط پیش‌نمایش همین جلسه؛ ذخیرهٔ دائمی نمی‌شود</div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn" id="resetBtn">پاک‌سازی فرم</button>
+            <button type="submit" class="btn btn-primary">افزودن کتاب</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- لیست کتاب‌ها -->
+      <section class="panel pop">
+        <h2>کتاب‌های من</h2>
+        <p class="lead">کتاب‌ها به‌صورت کارت‌های شیشه‌ای و واکنش‌گرا نمایش داده می‌شوند.</p>
+
+        <div class="form-row">
+          <div class="field">
+            <label class="label" for="search">جستجو</label>
+            <input class="input" id="search" placeholder="جستجو بر اساس عنوان یا نویسنده…" />
+          </div>
+          <div class="field">
+            <label class="label">عملیات</label>
+            <div style="display:flex; gap:10px;">
+              <button class="btn" id="clearSearch">پاک کردن جستجو</button>
+              <button class="btn" id="clearAll">حذف همهٔ کتاب‌ها</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cards" class="cards"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>ساخته‌شده برای GitHub Pages — فقط با همین فایل index.html</span>
+    </footer>
+  </div>
+
+  <script>
+    // ذخیره‌سازی محلی
+    const STORAGE_KEY = "glass_library_books_v1";
+
+    const state = {
+      books: [],
+      pdfSessionMap: new Map(), // blob URLs only for current session
+    };
+
+    const el = {
+      form: document.getElementById("bookForm"),
+      title: document.getElementById("title"),
+      author: document.getElementById("author"),
+      desc: document.getElementById("desc"),
+      coverFile: document.getElementById("coverFile"),
+      pdfFile: document.getElementById("pdfFile"),
+      resetBtn: document.getElementById("resetBtn"),
+      search: document.getElementById("search"),
+      clearSearch: document.getElementById("clearSearch"),
+      clearAll: document.getElementById("clearAll"),
+      cards: document.getElementById("cards"),
+    };
+
+    // بارگذاری اولیه
+    function loadBooks(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.books = raw ? JSON.parse(raw) : [];
+      }catch(e){
+        console.warn("Cannot load storage:", e);
+        state.books = [];
+      }
+    }
+    function saveBooks(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.books));
+      }catch(e){
+        console.warn("Cannot save storage:", e);
+      }
+    }
+
+    // تبدیل فایل تصویر به Data URL برای ماندگاری
+    function fileToDataURL(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ساخت کارت کتاب
+    function renderBooks(filterText = ""){
+      const f = filterText.trim();
+      const items = !f
+        ? state.books
+        : state.books.filter(b =>
+            (b.title || "").includes(f) ||
+            (b.author || "").includes(f)
+          );
+
+      el.cards.innerHTML = "";
+      if(items.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "notice";
+        empty.innerHTML = "<span>📭</span><span>هنوز کتابی اضافه نشده یا نتیجه‌ای مطابق جستجو نیست.</span>";
+        el.cards.appendChild(empty);
+        return;
+      }
+
+      items.forEach((b, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        // رسانه
+        const media = document.createElement("div");
+        media.className = "card-media";
+        const img = document.createElement("img");
+        img.alt = "جلد کتاب";
+        img.src = b.coverDataURL || "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=600&auto=format&fit=crop";
+        media.appendChild(img);
+
+        // بدنه
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const titleEl = document.createElement("div");
+        titleEl.className = "card-title";
+        titleEl.textContent = `«${b.title}»`;
+        const metaEl = document.createElement("div");
+        metaEl.className = "card-meta";
+        metaEl.textContent = b.author || "نویسنده نامشخص";
+        const descEl = document.createElement("div");
+        descEl.className = "card-desc";
+        descEl.textContent = b.desc || "بدون توضیح.";
+
+        // چیپ PDF (جلسه جاری)
+        let chipEl = null;
+        const pdfURL = state.pdfSessionMap.get(b.id);
+        if(pdfURL){
+          chipEl = document.createElement("button");
+          chipEl.className = "chip";
+          chipEl.type = "button";
+          chipEl.textContent = "مشاهدهٔ PDF";
+          chipEl.onclick = () => window.open(pdfURL, "_blank");
+        }
+
+        // اکشن‌ها
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn";
+        delBtn.style.borderColor = "rgba(255,255,255,.12)";
+        delBtn.style.background = "linear-gradient(180deg, rgba(255,93,108,.30), rgba(255,93,108,.18))";
+        delBtn.textContent = "🗑 حذف";
+        delBtn.onclick = () => {
+          if(confirm("آیا مطمئن هستی؟")){
+            const i = state.books.findIndex(x => x.id === b.id);
+            if(i >= 0){
+              state.books.splice(i, 1);
+              saveBooks();
+              // آزادسازی URL PDF (جلسه)
+              const url = state.pdfSessionMap.get(b.id);
+              if(url){ URL.revokeObjectURL(url); state.pdfSessionMap.delete(b.id); }
+              renderBooks(el.search.value);
+            }
+          }
+        };
+
+        // چسباندن
+        body.appendChild(titleEl);
+        body.appendChild(metaEl);
+        body.appendChild(descEl);
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "card-actions";
+        if(chipEl) actionsWrap.appendChild(chipEl);
+        actionsWrap.appendChild(delBtn);
+
+        card.appendChild(media);
+        card.appendChild(body);
+        card.appendChild(actionsWrap);
+        el.cards.appendChild(card);
+      });
+    }
+
+    // افزودن کتاب
+    el.form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const title = el.title.value.trim();
+      const author = el.author.value.trim();
+      const desc = el.desc.value.trim();
+      const coverFile = el.coverFile.files?.[0] || null;
+      const pdfFile = el.pdfFile.files?.[0] || null;
+
+      if(!title || !author){
+        alert("عنوان و نویسنده الزامی هستند.");
+        return;
+      }
+
+      // ساخت شناسه ساده
+      const id = "book_" + Date.now() + "_" + Math.floor(Math.random()*10000);
+
+      // آماده‌سازی کاور (اختیاری)
+      let coverDataURL = null;
+      if(coverFile){
+        try{
+          coverDataURL = await fileToDataURL(coverFile);
+        }catch(e){
+          console.warn("Cover read error:", e);
+        }
+      }
+
+      // ساخت آبجکت کتاب (برای ذخیرهٔ محلی)
+      const book = { id, title, author, desc, coverDataURL };
+      state.books.unshift(book);
+      saveBooks();
+
+      // PDF فقط جلسه جاری (ObjectURL)
+      if(pdfFile){
+        try{
+          const pdfURL = URL.createObjectURL(pdfFile);
+          state.pdfSessionMap.set(id, pdfURL);
+        }catch(e){
+          console.warn("PDF createObjectURL error:", e);
+        }
+      }
+
+      // رندر و پاک‌سازی فرم
+      renderBooks(el.search.value);
+      el.form.reset();
+    });
+
+    el.resetBtn.addEventListener("click", () => {
+      el.form.reset();
+    });
+
+    // جستجو و حذف همه
+    el.search.addEventListener("input", (e) => {
+      renderBooks(e.target.value);
+    });
+    el.clearSearch.addEventListener("click", () => {
+      el.search.value = "";
+      renderBooks("");
+    });
+    el.clearAll.addEventListener("click", () => {
+      if(confirm("همهٔ کتاب‌ها حذف شوند؟")){
+        // آزادسازی همهٔ URLهای PDF جلسه
+        for(const [id, url] of state.pdfSessionMap.entries()){
+          URL.revokeObjectURL(url);
+        }
+        state.pdfSessionMap.clear();
+        state.books = [];
+        saveBooks();
+        renderBooks("");
+      }
+    });
+
+    // آغاز
+    loadBooks();
+    renderBooks("");
+  </script>
+</body>
+</html>
